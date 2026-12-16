@@ -3,9 +3,9 @@ from dataclasses import dataclass
 
 @dataclass
 class UserDomain:
-    name: str
-    username: str
-    email: str
-    phone: str
     id: int = None
+    name: str = None
+    username: str = None
     password: str = None
+    email: str = None
+    phone: str = None

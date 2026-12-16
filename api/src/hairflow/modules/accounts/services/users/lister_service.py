@@ -15,6 +15,7 @@ class ListerService:
             return await self.__get_user_by_email(email=email)
         except Exception as e:
             logger.error(f'User::ListerServiceError: {str(e)}')
+            raise
 
     async def __get_user_by_email(self, email: str) -> UserDomain:
         return await self.user_repository.get_by_email(email=email)

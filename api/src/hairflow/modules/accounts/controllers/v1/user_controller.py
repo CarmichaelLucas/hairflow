@@ -3,7 +3,7 @@ from fastapi import (
     Depends,
     status,
     HTTPException,
-    Path
+    Query
 )
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -48,7 +48,7 @@ async def create(
         )
 
 @router.get(
-    '/users/{email}',
+    '/users',
     response_model=UserResponse,
     status_code=status.HTTP_200_OK,
     summary='Buscar cliente via e-mail',
@@ -58,7 +58,7 @@ async def create(
     )
 )
 async def get_by_email(
-    email: str = Path(..., description='E-mail a ser buscado', examples='john.doe@example.com'),
+    email: str = Query(None, description='Informe o e-mail (ex.: john.doe@hairflow.com)'),
     session: AsyncSession = Depends(get_session),
 ):
     try:

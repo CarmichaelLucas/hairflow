@@ -15,8 +15,8 @@ class CreateUserRequest:
 
 @dataclass
 class UserResponse:
-    id: int
-    name: str
-    username: str
-    email: str
-    phone: str
+    id: int = None
+    name: str = None
+    username: str = None
+    email: str = None
+    phone: str = None
