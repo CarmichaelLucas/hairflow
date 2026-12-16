@@ -16,14 +16,16 @@ class VerifyOccupiedSlotsService:
         hairdresser_id: int,
         schedule_date: date,
         start_time_rest_at: time,
-        end_time_rest_at: time
+        end_time_rest_at: time,
+        schedule_id: int = None
     ) -> List[tuple]:
         try:
             return await self.__execute(
                 hairdresser_id=hairdresser_id,
                 schedule_date=schedule_date,
                 start_time_rest_at=start_time_rest_at,
-                end_time_rest_at=end_time_rest_at
+                end_time_rest_at=end_time_rest_at,
+                schedule_id=schedule_id
             )
         except Exception as e:
             logger.error(f'Slots::VerifyOccupiedSlotsServiceError: {str(e)}')
@@ -35,6 +37,7 @@ class VerifyOccupiedSlotsService:
         schedule_date: date,
         start_time_rest_at: time,
         end_time_rest_at: time,
+        schedule_id: int = None
     ) -> List[tuple]:
 
         rest_of_work_by_hairdresser = (
@@ -44,7 +47,8 @@ class VerifyOccupiedSlotsService:
 
         intervals = await self.schedule_repository.get_by_active_schedules(
             schedule_date=schedule_date,
-            hairdresser_id=hairdresser_id
+            hairdresser_id=hairdresser_id,
+            schedule_id=schedule_id
         )
 
         intervals.append(rest_of_work_by_hairdresser)

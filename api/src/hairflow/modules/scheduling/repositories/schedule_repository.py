@@ -18,7 +18,8 @@ class ScheduleRepository:
     async def get_by_active_schedules(
         self,
         schedule_date: date,
-        hairdresser_id: int
+        hairdresser_id: int,
+        schedule_id: int = None
     ) -> Optional[List[tuple]]:
         try:
             stmt = (
@@ -38,6 +39,9 @@ class ScheduleRepository:
                     ),
                 )
             )
+
+            if schedule_id is not None:
+                stmt = stmt.where(Schedule.id != schedule_id)
 
             result = await self.session.execute(stmt)
             intervals = result.all()

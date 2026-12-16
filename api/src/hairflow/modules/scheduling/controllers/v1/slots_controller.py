@@ -42,7 +42,8 @@ async def create_active_slots_by_schedule_date(
             hairdresser_id=params.hairdresser_id,
             schedule_date=params.schedule_date,
             start_time_rest_at=hairdresser.start_time_rest_at,
-            end_time_rest_at=hairdresser.end_time_rest_at
+            end_time_rest_at=hairdresser.end_time_rest_at,
+            schedule_id=params.schedule_id
         )
 
         slots_available = service_slot_calculator(
