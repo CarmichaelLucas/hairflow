@@ -3,7 +3,7 @@ from hairflow import logger
 from typing import List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, or_, update, exists
+from sqlalchemy import select, and_, or_, update
 
 from hairflow.modules.scheduling.domain.schedule_domain import ScheduleDomain, ScheduleStatussesDomain
 from hairflow.modules.scheduling.factories.schedule_factory import ScheduleFactory
@@ -101,7 +101,7 @@ class ScheduleRepository:
             )
 
             self.session.add(model)
-            await self.session.commit()
+            await self.session.flush()
             await self.session.refresh(model)
 
             return self.factory.model_to_entity(model=model)
@@ -164,25 +164,27 @@ class ScheduleRepository:
     ) -> bool:
         try:
             stmt = (
-                select(exists().where(
-                    Schedule.hairdresser_id == hairdresser_id,
-                    Schedule.start_schedule_at < end_date,
-                    Schedule.end_schedule_at > start_date,
-                    or_(
-                        and_(Schedule.status == ScheduleStatussesDomain.pending,
-                            Schedule.expire_at > datetime.now()),
-                        Schedule.status.in_([
-                            ScheduleStatussesDomain.waiting_approve,
-                            ScheduleStatussesDomain.in_progress,
-                        ]),
-                    ),
-                ))
+                select(
+                    select(Schedule)
+                    .where(
+                        Schedule.hairdresser_id == hairdresser_id,
+                        Schedule.start_schedule_at < end_date,
+                        Schedule.end_schedule_at > start_date,
+                        or_(
+                            and_(Schedule.status == ScheduleStatussesDomain.pending.value,
+                                Schedule.expire_at > datetime.now()),
+                            Schedule.status.in_([
+                                ScheduleStatussesDomain.waiting_approve.value,
+                                ScheduleStatussesDomain.in_progress.value,
+                            ]),
+                        ),
+                    ).exists()
+                )
             )
 
             result = await self.session.execute(stmt)
-            exists = result.fetchone()
-
-            return bool(exists and exists[0])
+            schedule_exists = result.scalar()
+            return bool(schedule_exists and schedule_exists[0])
         except Exception as e:
             logger.error(f'Erro ao encontrar um agendamento com o mesmo Slot: {str(e)}')
             raise

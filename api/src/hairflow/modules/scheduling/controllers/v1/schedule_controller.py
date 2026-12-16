@@ -1,5 +1,4 @@
-from typing import List, Optional
-from datetime import datetime
+from typing import List
 
 from fastapi import (
     APIRouter,
@@ -63,12 +62,13 @@ async def get_schedule_in_week(
     )
 )
 async def create_reservation_schedule(
-    params: ScheduleRequest = Depends(),
+    params: ScheduleRequest,
     session: AsyncSession = Depends(get_session),
 ):
     try:
         service = CreatorReservationService(session=session)
         schedule = await service(params=params)
+        await session.commit()
 
         return ScheduleResponse(
             id=schedule.id,

@@ -51,8 +51,8 @@ class OrderProductsRepository:
                     )
                 )
 
-            self.session.add(model_list)
-            await self.session.commit()
+            self.session.add_all(model_list)
+            await self.session.flush()
 
         except Exception as e:
             logger.error(f'Erro ao vincular os produtos a ordem: {str(e)}')

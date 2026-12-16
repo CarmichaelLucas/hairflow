@@ -23,7 +23,7 @@ class ScheduleInWeekResponse:
 
 @dataclass
 class ScheduleRequest:
-    hairdresser_id: date = field(init=True)
+    hairdresser_id: int = field(init=True)
     user_id: int = field(init=True)
     schedule_date: date = field(init=True)
     start_time: time = field(init=True)

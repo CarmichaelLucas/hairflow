@@ -7,6 +7,6 @@ class OrderFactory:
         return OrderDomain(
             id=model.id,
             schedule_id=model.schedule_id,
-            price=model.price,
+            total_price=model.total_price,
             status=model.status
         )
