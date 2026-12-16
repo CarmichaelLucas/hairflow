@@ -1,0 +1,3 @@
+--- TABELAS
+CREATE DATABASE hairflow;
+CREATE DATABASE hairflow_test;

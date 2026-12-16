@@ -1,0 +1,45 @@
+services:
+
+  hairflow_db:
+    image: postgres:16
+    container_name: hairflow_db
+    environment:
+      POSTGRES_USER: docker
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: hairflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/:/docker-entrypoint-initdb.d
+    networks:
+      - hairflow
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docker"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  hairflow_api:
+    image: backend/hairflow
+    build:
+      context: .
+      dockerfile: ./docker/api.dockerfile
+    container_name: hairflow_api
+    depends_on:
+      hairflow_db:
+        condition: service_healthy
+    volumes:
+      - ./api/:/app/
+    networks:
+      - hairflow
+    ports:
+      - 3030:3000
+    command: ./bin/entrypoint.sh
+
+networks:
+  hairflow:
+    driver: bridge
+
+volumes:
+  postgres_data:
