@@ -1,0 +1,86 @@
+from typing import List, Optional
+from datetime import datetime
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    status,
+    HTTPException
+)
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from hairflow.core.database import get_session
+from hairflow.modules.scheduling.controllers.schemas.schedule_schema import (
+    ScheduleInWeekRequest,
+    ScheduleInWeekResponse,
+    ScheduleRequest,
+    ScheduleResponse,
+)
+from hairflow.modules.scheduling.services.schedules.lister_in_week_service import ListerInWeekService
+from hairflow.modules.scheduling.services.schedules.creator_reservation_service import CreatorReservationService
+
+router = APIRouter()
+
+
+@router.get(
+    '/schedules/in_week',
+    response_model=List[ScheduleInWeekResponse],
+    status_code=status.HTTP_200_OK,
+    summary='Buscar todos os Agedamentos da semana',
+    description=(
+        'Retornar todos os agendamentos da semana.'
+    )
+)
+async def get_schedule_in_week(
+    params: ScheduleInWeekRequest = Depends(),
+    session: AsyncSession = Depends(get_session),
+):
+    try:
+        service = ListerInWeekService(session=session)
+        schedule_list = await service(schedule_date=params.schedule_date, user_id=params.user_id)
+
+        return [ScheduleInWeekResponse(
+            id=domain.id,
+            schedule_date=domain.schedule_date,
+            status=domain.status,
+            start_schedule_at=domain.start_schedule_at,
+            end_schedule_at=domain.end_schedule_at
+        ) for domain in schedule_list]
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(e)
+        )
+
+@router.post(
+    '/schedule/reservations',
+    response_model=ScheduleResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary='Cria um agendamento de reserva com tempo de expiração',
+    description=(
+        'Retornar os dados do agendamento de reserva.'
+    )
+)
+async def create_reservation_schedule(
+    params: ScheduleRequest = Depends(),
+    session: AsyncSession = Depends(get_session),
+):
+    try:
+        service = CreatorReservationService(session=session)
+        schedule = await service(params=params)
+
+        return ScheduleResponse(
+            id=schedule.id,
+            hairdresser_id=schedule.hairdresser_id,
+            user_id=schedule.user_id,
+            schedule_date=schedule.schedule_date,
+            status=schedule.status,
+            start_schedule_at=schedule.start_schedule_at,
+            end_schedule_at=schedule.end_schedule_at
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(e)
+        )
