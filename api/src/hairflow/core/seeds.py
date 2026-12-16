@@ -72,7 +72,9 @@ class Seeds:
                     await user_service(params=cliente)
 
                 logger.info(f'Clientes criado com sucesso!')
+                await session.commit()
             except Exception as e:
+                await session.rollback()
                 logger.error(f'Erro ao processar Seed: {str(e)}')
                 raise e
 

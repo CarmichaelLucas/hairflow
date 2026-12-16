@@ -19,11 +19,11 @@ class CreatorReservationService:
             raise
 
     async def __execute(self, params: dict) -> ScheduleDomain:
-        start_date = datetime.combine(params.get('schedule_date'), params.get('start_time'))
-        end_date = start_date + timedelta(seconds=params.get('duration_time'))
+        start_date = datetime.combine(params.schedule_date, params.start_time)
+        end_date = start_date + timedelta(seconds=params.duration_time)
 
         exists = await self.schedule_repository.exists_reservation_schedule(
-            hairdresser_id=params.get('hairdresser_id'),
+            hairdresser_id=params.hairdresser_id,
             start_date=start_date,
             end_date=end_date
         )
@@ -32,9 +32,9 @@ class CreatorReservationService:
             raise Exception(f'Foi encontrado um agendamento em andamento para o mesmo Slot')
 
         entity = ScheduleDomain(
-            hairdresser_id=params.get('hairdresser_id'),
-            user_id=params.get('user_id'),
-            schedule_date=params.get('schedule_date'),
+            hairdresser_id=params.hairdresser_id,
+            user_id=params.user_id,
+            schedule_date=params.schedule_date,
             status=ScheduleStatussesDomain.pending.value,
             expire_at=(datetime.now() + timedelta(minutes=5)),
             start_schedule_at=start_date,

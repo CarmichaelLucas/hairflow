@@ -20,7 +20,7 @@ class CreatorService:
 
     async def __execute(self, schedule_id: int, total_price: Decimal) -> OrderDomain:
         entity = OrderDomain(
-            id=schedule_id,
+            schedule_id=schedule_id,
             status=OrderStatussesDomain.pending.value,
             total_price=total_price
         )

@@ -33,6 +33,7 @@ async def create(
     try:
         user_service = CreatorService(session=session)
         domain = await user_service(params=params.dict())
+        await session.commit()
 
         return UserResponse(
             id=domain.id,

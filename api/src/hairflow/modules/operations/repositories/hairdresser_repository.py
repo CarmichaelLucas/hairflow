@@ -26,7 +26,7 @@ class HairdresserRepository:
             )
 
             self.session.add(model)
-            await self.session.commit()
+            await self.session.flush()
             await self.session.refresh(model)
 
             return self.factory.model_to_entity(model=model)
