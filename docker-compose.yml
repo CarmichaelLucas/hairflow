@@ -40,23 +40,23 @@ services:
       - 3030:3000
     command: ./bin/entrypoint.sh
 
-  hairflow_web:
-    image: frontend/hairflow
-    build:
-      context: .
-      dockerfile: ./docker/web.dockerfile
-    container_name: hairflow_web
-    depends_on:
-      hairflow_db:
-        condition: service_healthy
-    ports:
-      - "5173:5173"
-    networks:
-      - hairflow
-    volumes:
-      - ./web/hairflow:/app
-      - /app/node_modules
-    command: npm run dev -- --host 0.0.0.0 --port 5173
+  # hairflow_web:
+  #   image: frontend/hairflow
+  #   build:
+  #     context: .
+  #     dockerfile: ./docker/web.dockerfile
+  #   container_name: hairflow_web
+  #   depends_on:
+  #     hairflow_db:
+  #       condition: service_healthy
+  #   ports:
+  #     - "5173:5173"
+  #   networks:
+  #     - hairflow
+  #   volumes:
+  #     - ./web/hairflow:/app
+  #     - /app/node_modules
+  #   command: npm run dev -- --host 0.0.0.0 --port 5173
 
 networks:
   hairflow:
