@@ -29,6 +29,16 @@ class ScheduleRequest:
     start_time: time = field(init=True)
     duration_time: int = field(init=True)
 
+    def dict(self):
+        return {k: str(v) for k, v in asdict(self).items()}
+
+
+@dataclass
+class ScheduleUpdateRequest:
+    schedule_date: date = field(init=True)
+    start_time: time = field(init=True)
+    duration_time: int = field(init=True)
+    schedule_id: int = field(init=True)
 
     def dict(self):
         return {k: str(v) for k, v in asdict(self).items()}

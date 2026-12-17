@@ -113,6 +113,31 @@ class ScheduleRepository:
             logger.error(f'Erro para criar reserva: {str(e)}')
             raise
 
+    async def update_reservation(
+        self,
+        entity: ScheduleDomain
+    ) -> ScheduleDomain:
+        try:
+            stmt = (
+                update(Schedule)
+                .where(Schedule.id == entity.id)
+                .values(
+                    status = ScheduleStatussesDomain.waiting_approve.value,
+                    expire_at = None,
+                    start_schedule_at = entity.start_schedule_at,
+                    end_schedule_at = entity.end_schedule_at
+                )
+            )
+
+            await self.session.execute(stmt)
+            await self.session.flush()
+
+            model = await self.get_by_id(id=entity.id)
+            return self.factory.model_to_entity(model=model)
+        except Exception as e:
+            logger.error(f'Erro para criar reserva: {str(e)}')
+            raise
+
     async def update_status_schedule(self, id: int, status: str) -> ScheduleDomain:
         try:
             stmt = (
