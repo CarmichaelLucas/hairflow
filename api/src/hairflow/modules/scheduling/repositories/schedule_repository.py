@@ -217,3 +217,33 @@ class ScheduleRepository:
         except Exception as e:
             logger.error(f'Erro ao encontrar um agendamento com o mesmo Slot: {str(e)}')
             raise
+
+    async def get_by_filters(self, schedule_date: date, status: str | None = None) -> Optional[List[ScheduleDomain]]:
+        try:
+            stmt = (
+                select(
+                    Schedule.id,
+                    Schedule.hairdresser_id,
+                    Schedule.user_id,
+                    Schedule.schedule_date,
+                    Schedule.status,
+                    Schedule.expire_at,
+                    Schedule.start_schedule_at,
+                    Schedule.end_schedule_at
+                )
+                .where(Schedule.schedule_date == schedule_date)
+            )
+
+            if status is not None:
+                stmt = stmt.where(Schedule.status == status)
+
+            result = await self.session.execute(stmt)
+            model_list = result.all()
+
+            if not model_list:
+                return []
+            
+            return self.factory.model_to_entity_list(model_list=model_list)
+        except Exception as e:
+            logger.error(f'Erro para buscar os agendamentos: {str(e)}')
+            raise

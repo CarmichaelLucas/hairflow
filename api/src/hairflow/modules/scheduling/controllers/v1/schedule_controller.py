@@ -1,4 +1,5 @@
-from typing import List
+from datetime import date
+from typing import List, Optional
 
 from fastapi import (
     APIRouter,
@@ -20,6 +21,7 @@ from hairflow.modules.scheduling.controllers.schemas.schedule_schema import (
 from hairflow.modules.scheduling.services.schedules.lister_in_week_service import ListerInWeekService
 from hairflow.modules.scheduling.services.schedules.creator_reservation_service import CreatorReservationService
 from hairflow.modules.scheduling.services.schedules.updater_reservation_schedule_at_service import UpdaterReservationScheduleAtService
+from hairflow.modules.scheduling.services.schedules.get_all_schedule_by_filters_service import GetAllScheduleByFilstersService
 
 router = APIRouter()
 
@@ -117,5 +119,38 @@ async def update_reservation_schedule(
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(e)
+        )
+
+@router.get(
+    '/schedules',
+    response_model=Optional[List[ScheduleResponse]],
+    status_code=status.HTTP_200_OK,
+    summary='Lista os agendamentos por status e data de agendamento',
+    description=(
+        'Retornar os dados do agendamento'
+    )
+)
+async def get_by_all(
+    schedule_date: date,
+    status: str | None = None,
+    session: AsyncSession = Depends(get_session),
+):
+    try:
+        service = GetAllScheduleByFilstersService(session=session)
+        schedules = await service(schedule_date=schedule_date, status=status)
+
+        return [ScheduleResponse(
+            id=schedule.id,
+            hairdresser_id=schedule.hairdresser_id,
+            user_id=schedule.user_id,
+            schedule_date=schedule.schedule_date,
+            status=schedule.status,
+            start_schedule_at=schedule.start_schedule_at,
+            end_schedule_at=schedule.end_schedule_at
+        ) for schedule in schedules]
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e)
         )

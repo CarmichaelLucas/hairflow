@@ -26,7 +26,7 @@ class ListerInWeekService:
                 end_date=end_date
             )
         except Exception as e:
-            logger.error(f'Schedule::ListerInWeekService: {str(e)}')
+            logger.error(f'Schedule::ListerInWeekServiceError: {str(e)}')
             raise
 
     async def __get_schedules_in_week(
