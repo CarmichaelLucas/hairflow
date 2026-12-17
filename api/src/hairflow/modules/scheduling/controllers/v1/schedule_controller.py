@@ -22,6 +22,7 @@ from hairflow.modules.scheduling.services.schedules.lister_in_week_service impor
 from hairflow.modules.scheduling.services.schedules.creator_reservation_service import CreatorReservationService
 from hairflow.modules.scheduling.services.schedules.updater_reservation_schedule_at_service import UpdaterReservationScheduleAtService
 from hairflow.modules.scheduling.services.schedules.get_all_schedule_by_filters_service import GetAllScheduleByFilstersService
+from hairflow.modules.scheduling.services.schedules.updater_status_schedule_service import UpdaterStatusScheduleService
 
 router = APIRouter()
 
@@ -152,5 +153,31 @@ async def get_by_all(
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
+
+@router.put(
+    '/schedules',
+    response_model=dict,
+    status_code=status.HTTP_200_OK,
+    summary='Atualiza o status do agendamento.',
+    description=(
+        'Retornar os mensagem de sucesso.'
+    )
+)
+async def update_status_schedule(
+    schedule_id: int,
+    schedule_status: str,
+    session: AsyncSession = Depends(get_session),
+):
+    try:
+        service = UpdaterStatusScheduleService(session=session)
+        await service(schedule_id=schedule_id, schedule_status=schedule_status)
+        await session.commit()
+
+        return {'message': 'Agendamento atualizado com sucesso.'}
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(e)
         )
