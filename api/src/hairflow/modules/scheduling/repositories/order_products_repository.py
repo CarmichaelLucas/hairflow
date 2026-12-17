@@ -4,9 +4,10 @@ from hairflow import logger
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
+
 from hairflow.modules.scheduling.domain.product_domain import ProductDomain
 from hairflow.modules.scheduling.factories.product_factory import ProductFactory
-from hairflow.core.models import OrderProduct, Order, Product
+from hairflow.core.models import OrderProduct, Order, Schedule, Hairdresser, User, Product
 
 
 class OrderProductsRepository:
@@ -14,7 +15,37 @@ class OrderProductsRepository:
         self.session = session
         self.factory = ProductFactory()
 
-    async def get_by_order_id(self, order_id: int) -> Optional[List[ProductDomain]]:
+    async def get_order_by_schedule_id(self, schedule_id: int):
+        try:
+            stmt = (
+                select(
+                    Order.id.label('order_id'),
+                    Order.total_price.label('order_total_price'),
+                    Hairdresser.name.label('hairdresser_name'),
+                    User.name.label('user_name'),
+                    User.email.label('user_email'),
+                    User.phone.label('user_phone'),
+                    Schedule.schedule_date.label('schedule_date'),
+                    Schedule.id.label('schedule_id')
+                )
+                .join(Order, Schedule.id == Order.schedule_id)
+                .join(Hairdresser, Schedule.hairdresser_id == Hairdresser.id)
+                .join(User, User.id == Schedule.user_id)
+                .where(Schedule.id == schedule_id)
+            )
+
+            result = await self.session.execute(stmt)
+            model = result.first() or None
+
+            if not model:
+                return None
+
+            return model
+        except Exception as e:
+            logger.error(f'Erro ao buscar dados da ordem via ScheduleID: {schedule_id}: {str(e)}')
+            raise
+
+    async def get_products_by_order_id(self, order_id: int):
         try:
             stmt = (
                 select(
@@ -23,20 +54,19 @@ class OrderProductsRepository:
                     Product.price,
                     Product.process_time
                 )
-                .join(OrderProduct.order_id == Order.id)
-                .join(OrderProduct.product_id == Product.id)
-                .where(Order.id == order_id)
+                .join(OrderProduct, OrderProduct.product_id == Product.id)
+                .where(OrderProduct.order_id == order_id)
             )
 
             result = await self.session.execute(stmt)
             model_list = result.all()
 
             if not model_list:
-                return []
+                return None
 
-            return self.factory.model_to_entity_list(model_list=model_list)
+            return model_list
         except Exception as e:
-            logger.error(f'Erro ao buscar os produtos da ordem de ID: {order_id}: {str(e)}')
+            logger.error(f'Erro ao buscar produtos da ordem via OrderID: {order_id}: {str(e)}')
             raise
 
     async def save(self, order_id: int, product_ids: List[int]) -> None:
